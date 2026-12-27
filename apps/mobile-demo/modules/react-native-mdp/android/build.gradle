@@ -1,0 +1,37 @@
+// Written by hand: `noOverwrite` in ubrn.config.yaml keeps the generator off it.
+def ext(name, fallback) {
+  return rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+apply plugin: "com.android.library"
+// From version 9 on, the Android Gradle plugin compiles Kotlin itself.
+def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize(".")[0].toInteger()
+if (agpMajor < 9 || providers.gradleProperty("android.builtInKotlin").orNull == "false") {
+  apply plugin: "org.jetbrains.kotlin.android"
+}
+apply plugin: "com.facebook.react"
+
+android {
+  namespace "dev.mdp.ffi"
+  compileSdkVersion ext("compileSdkVersion", 36)
+
+  defaultConfig {
+    minSdkVersion ext("minSdkVersion", 24)
+  }
+  // src/main/jniLibs holds libmdp_ffi.so, prebuilt per ABI.
+}
+
+dependencies {
+  // The player that runs the bindings. A missing project here means that
+  // @ubjs/react-native is not a direct dependency of the app.
+  implementation project(":ubjs_react-native")
+  implementation "com.facebook.react:react-android"
+  implementation "androidx.core:core-ktx:1.13.1"
+  // The QR scanner: camera frames from CameraX, decoded by ZXing, which
+  // hands back a byte segment's raw bytes (spec 01, "Encodings").
+  def camerax = "1.4.2"
+  implementation "androidx.camera:camera-camera2:${camerax}"
+  implementation "androidx.camera:camera-lifecycle:${camerax}"
+  implementation "androidx.camera:camera-view:${camerax}"
+  implementation "com.google.zxing:core:3.5.3"
+}

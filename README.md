@@ -21,8 +21,12 @@ What works today:
 - Introducing two peers to each other, checked by comparing a short code.
 - Carrying a datagram as a file, with no network.
 - Asking a home router for an open port (PCP, NAT-PMP, UPnP), and IPv6.
+- Whole messages on top of the datagrams: split, confirmed, sent again when something is lost, and kept through a restart.
+- A package for React Native apps on Android, and one for Node.js. Neither is on npm yet.
+- A demo app for Android.
 
 How it was tested: automated tests, simulated networks with several kinds of NAT, and the real internet with a public mutual peer. In the internet test the two other endpoints were behind the same home router, so a direct path between two separate home networks has not been tested.
+The demo app was tested on an Android emulator only, and its iOS side is not finished. The React Native package passed its self-test on an emulator and on one real phone. Messages between two real phones have not been tested. The Node.js package was tested on Linux, where a Node.js program and a Rust program exchanged messages. Sending over a network with it has not been tested on Windows, and it has not been tried on macOS.
 
 ## What MDP does not cover
 
@@ -113,6 +117,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 To send over a network, give the endpoint a UDP socket (`mdp::udp`) and run its loop. `ref/mdp/src/bin/mdp-demo.rs` is a complete program that does this.
 
+## Other packages
+
+None of these is published yet, so `npm install` and `cargo add` do not find them. For now they are built from this repository; each README says how to use its package.
+
+| Package | What it is for |
+| --- | --- |
+| [`@openmdp/react-native`](apps/mobile-demo/modules/react-native-mdp/) | MDP in a React Native app. Android only for now |
+| [`openmdp-messages`](ref/mdp-messages/) | Rust: whole messages, longer than one datagram, with an answer that the other side took them |
+| [`@openmdp/node`](packages/node/) | MDP in a Node.js program, with the same messages |
+
 ## What is here
 
 | Path | What it is |
@@ -121,10 +135,14 @@ To send over a network, give the endpoint a UDP socket (`mdp::udp`) and run its 
 | [spec/](spec/) | The specification |
 | [ref/mdp/](ref/mdp/) | The Rust core and `mdp-demo` |
 | [tests/vectors/](tests/vectors/) | Test vectors, and the Python programs that make them without using the Rust code |
+| [ref/mdp-messages/](ref/mdp-messages/) | The message layer, in Rust |
+| [ref/mdp-ffi/](ref/mdp-ffi/) | The core and the messages behind a small API for other languages |
+| [packages/node/](packages/node/) | The Node.js package |
+| [apps/mobile-demo/](apps/mobile-demo/) | The demo app (React Native) |
 
 ## Planned
 
-A Rust package on crates.io, then a common message format with a Node.js package and a local background program for other languages, then Python and React Native, then Kotlin and Swift. There are no dates.
+First the Rust package on crates.io, then the packages above on npm and crates.io. After that a local background program for other languages, then Python, Kotlin and Swift. There are no dates.
 
 ## Security problems
 

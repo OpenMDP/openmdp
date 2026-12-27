@@ -2400,7 +2400,7 @@ impl Pair {
 
     /// The identity of the current session, if there is one. It changes
     /// whenever another session becomes current.
-    pub(crate) fn current_session_id(&self) -> Option<u64> {
+    pub fn current_session_id(&self) -> Option<u64> {
         self.current.as_ref().map(|s| s.id)
     }
 

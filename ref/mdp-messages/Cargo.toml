@@ -1,0 +1,23 @@
+[package]
+name = "openmdp-messages"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Whole messages over MDP: split, confirmed, sent again and kept through a restart (spec 08)."
+readme = "README.md"
+
+[lib]
+name = "mdp_messages"
+
+[dependencies]
+blake2 = "0.10"
+getrandom = "0.2"
+mdp = { package = "openmdp", path = "../mdp", default-features = false }
+
+[dev-dependencies]
+hex = "0.4"
+mdp = { package = "openmdp", path = "../mdp", features = ["test-vectors"] }
+serde_json = "1"
+# The storage of the core's test harness, which `tests/endpoints.rs` uses.
+zeroize = "1"

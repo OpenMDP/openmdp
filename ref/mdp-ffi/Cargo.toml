@@ -1,0 +1,30 @@
+[package]
+name = "mdp-ffi"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/OpenMDP/openmdp"
+description = "One MDP endpoint behind a small, thread-safe API of plain types: the layer the mobile demo app binds to."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "lib"]
+
+[dependencies]
+# The reviewed core, unchanged. Default features: the UDP bearer and the file
+# store. Never `test-vectors` here.
+mdp = { package = "openmdp", path = "../mdp" }
+# Whole messages over it (spec 08).
+mdp-messages = { package = "openmdp-messages", path = "../mdp-messages" }
+# The bindings' runtime and proc-macros. Exactly the version
+# uniffi-bindgen-react-native 0.31.0-8 is built against (it requires
+# `=0.31`; its lock file has 0.31.2). Not crates.io's latest.
+uniffi = { version = "=0.31.2", default-features = false }
+
+[features]
+# For this crate's own tests only: start a node with a route probe the test
+# controls (`Node::start_with_route_probe`), to simulate a lost network.
+test-hooks = []
+
+[dev-dependencies]
+mdp-ffi = { path = ".", features = ["test-hooks"] }

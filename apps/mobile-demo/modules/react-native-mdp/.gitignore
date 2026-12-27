@@ -1,0 +1,4 @@
+# Built by `npm run ubrn:android` from ref/mdp-ffi: binaries, not committed.
+android/src/main/jniLibs/
+ios/*.xcframework/
+node_modules/

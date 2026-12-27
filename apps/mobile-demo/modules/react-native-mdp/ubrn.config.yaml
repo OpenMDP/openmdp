@@ -1,0 +1,18 @@
+# uniffi-bindgen-react-native (jsi2): how this package is built from
+# ref/mdp-ffi. Run `npm run ubrn:android` (see README.md).
+rust:
+  directory: ../../../../ref/mdp-ffi
+  manifestPath: Cargo.toml
+jsi2:
+  ts: src/generated
+  androidTargets: [arm64-v8a, x86_64]
+android:
+  # The app's minSdk (Expo 58).
+  apiLevel: 24
+# Written by hand since the package has native parts of its own.
+noOverwrite:
+  - "**/build.gradle"
+  - "**/AndroidManifest.xml"
+  - "**/*Package.java"
+  - "**/*.podspec"
+  - "**/index.tsx"

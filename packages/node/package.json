@@ -1,0 +1,56 @@
+{
+  "name": "@openmdp/node",
+  "version": "0.1.0-rc.1",
+  "description": "MDP endpoint for Node.js: sealed datagrams and whole messages between paired devices, with no servers.",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenMDP/openmdp.git",
+    "directory": "packages/node"
+  },
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "napi": {
+    "binaryName": "openmdp",
+    "constEnum": false,
+    "dtsHeaderFile": "types-header.d.ts",
+    "targets": [
+      "x86_64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "aarch64-apple-darwin",
+      "x86_64-apple-darwin"
+    ]
+  },
+  "scripts": {
+    "build": "napi build --platform --release",
+    "create-npm-dirs": "napi create-npm-dirs",
+    "artifacts": "napi artifacts",
+    "types": "tsc -p test/tsconfig.json",
+    "test": "node --test --test-concurrency=2 test/*.test.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^3.13.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2"
+  }
+}

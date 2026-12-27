@@ -1,0 +1,10 @@
+[package]
+name = "openmdp-rust-peer"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "For the tests of @openmdp/node: an MDP endpoint in Rust, driven over stdin and stdout."
+
+[dependencies]
+mdp-ffi = { path = "../../../../ref/mdp-ffi" }

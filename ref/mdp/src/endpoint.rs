@@ -1167,6 +1167,25 @@ impl<S: Storage> Endpoint<S> {
         offer
     }
 
+    /// Says that the application has something to send to `peer` that it
+    /// does not offer now (spec 02, "When a session ends"; spec 08, "With no
+    /// current session", rule 4). With no current session a handshake starts
+    /// if the peer is believed reachable and the start gate allows, and the
+    /// endpoint seeks the peer (spec 05), as [`Self::send`] would have it. No
+    /// application data is sealed. Returns whether a handshake was started.
+    pub fn want_session(&mut self, peer: PeerId, now: Duration) -> bool {
+        if self.pairs.get(&peer).is_none_or(|e| e.stopped) {
+            return false;
+        }
+        self.at(now);
+        self.timers(peer, now);
+        self.want(peer, now);
+        let started = self.start_handshake(peer, now);
+        self.maybe_auto_knock(peer, now);
+        self.after(peer, now);
+        started
+    }
+
     fn offer(&mut self, peer: PeerId, data: &[u8], now: Duration, up: Bearers) -> Offer {
         let Some(entry) = self.pairs.get_mut(&peer) else { return Offer::NotSent(NotSent::UnknownPeer) };
         if entry.stopped {

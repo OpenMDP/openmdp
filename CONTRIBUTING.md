@@ -11,6 +11,8 @@ cargo test
 cargo clippy --all-targets -- -D warnings
 ```
 
+Run the same two commands in `ref/mdp-messages` or `ref/mdp-ffi` if you change them, and `npm ci`, `npm run build`, `npm run types` and `npm test` in `packages/node`. A change in one can break those that build on it: `ref/mdp`, then `ref/mdp-messages`, `ref/mdp-ffi`, and `packages/node` with the React Native package.
+
 Some tests need two IPv4 addresses or a particular system. They print `skipped:` or `not run:` and still count as passed, so use `python .github/scripts/run_tests.py all` from the top folder to list them. The CI fails on a skip that `.github/allowed-skips.txt` does not name.
 
 If you change a file in `tests/vectors/`, run its generator with `--write`. The generators must stay independent of the Rust code.

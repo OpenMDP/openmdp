@@ -1,0 +1,45 @@
+{
+  "name": "@openmdp/react-native",
+  "version": "0.1.0-rc.2",
+  "description": "MDP endpoint for React Native (Android): sealed datagrams between paired devices, with no servers.",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OpenMDP/openmdp.git",
+    "directory": "apps/mobile-demo/modules/react-native-mdp"
+  },
+  "main": "./src/index.tsx",
+  "react-native": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "scripts": {
+    "ubrn:android": "ubrn build jsi2 android --config ubrn.config.yaml --release --and-generate"
+  },
+  "dependencies": {
+    "@ubjs/core": "0.31.0-8"
+  },
+  "peerDependencies": {
+    "@ubjs/react-native": "0.31.0-8",
+    "react": "*",
+    "react-native": ">=0.88"
+  },
+  "devDependencies": {
+    "@ubjs/react-native": "0.31.0-8"
+  },
+  "codegenConfig": {
+    "name": "OpenMdpSpec",
+    "type": "all",
+    "jsSrcsDir": "src/platform",
+    "android": {
+      "javaPackageName": "dev.mdp.ffi"
+    }
+  },
+  "files": [
+    "src",
+    "android/build.gradle",
+    "android/src",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE"
+  ]
+}

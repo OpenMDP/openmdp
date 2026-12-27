@@ -1,0 +1,22 @@
+[package]
+name = "openmdp-node"
+version = "0.1.0-rc.1"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "The native part of the npm package @openmdp/node: mdp-ffi's Node for Node.js."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+mdp-ffi = { path = "../../ref/mdp-ffi" }
+napi = { version = "3.18", default-features = false, features = ["napi8"] }
+napi-derive = "3.9"
+
+[build-dependencies]
+napi-build = "2.8"
+
+[profile.release]
+lto = true
+strip = "symbols"

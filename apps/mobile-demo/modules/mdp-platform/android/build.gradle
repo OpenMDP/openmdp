@@ -1,0 +1,25 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.mdp.platform'
+version = '0.1.0'
+
+android {
+  namespace "dev.mdp.platform"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // The QR scanner (MdpScannerView): camera frames from CameraX, decoded by
+  // ZXing, which hands back a byte segment's raw bytes (spec 01, "Encodings").
+  def camerax = "1.4.2"
+  implementation "androidx.camera:camera-camera2:${camerax}"
+  implementation "androidx.camera:camera-lifecycle:${camerax}"
+  implementation "androidx.camera:camera-view:${camerax}"
+  implementation "com.google.zxing:core:3.5.3"
+}

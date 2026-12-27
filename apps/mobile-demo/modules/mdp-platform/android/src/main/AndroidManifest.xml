@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The network-change listener reads the default network. -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- The QR scanner on the Pair screen. Asked at run time. -->
+  <uses-permission android:name="android.permission.CAMERA" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <!-- The foreground service's permissions are added by app.plugin.js. -->
+  <application>
+    <service
+      android:name=".MdpEndpointService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Keeps a peer-to-peer messaging endpoint (a UDP socket) reachable while the app is in the background." />
+    </service>
+    <!-- Hands an exported event log or a datagram file to the share sheet (cache/logs, cache/datagrams). -->
+    <provider
+      android:name=".MdpLogFileProvider"
+      android:authorities="${applicationId}.mdp.logs"
+      android:exported="false"
+      android:grantUriPermissions="true">
+      <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/mdp_log_paths" />
+    </provider>
+  </application>
+</manifest>
