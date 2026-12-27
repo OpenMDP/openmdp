@@ -181,7 +181,7 @@ impl UdpBearer {
     /// ICMP port-unreachable, is dropped too; the socket stays open.
     pub fn receive(&self) -> io::Result<Received> {
         let mut buffer = [0u8; MAX_PACKET + 1];
-        match self.socket.recv_from(&mut buffer) {
+        match self.next_payload(&mut buffer) {
             Ok((len, source)) if (MIN_PACKET..=MAX_PACKET).contains(&len) => {
                 Ok(Received::Packet(buffer[..len].to_vec(), Address::from_socket(source)))
             }
@@ -192,6 +192,24 @@ impl UdpBearer {
                 _ => Err(error),
             },
         }
+    }
+
+    /// The next payload, waiting no longer than the timeout.
+    ///
+    /// On Windows a receive that times out can take a payload that arrives
+    /// at that moment and lose it: about 1 in 40 timeouts did when payloads
+    /// came about as often as timeouts. A peek takes nothing, so the wait
+    /// is a peek there, and only a payload that is there is received.
+    fn next_payload(&self, buffer: &mut [u8]) -> io::Result<(usize, SocketAddr)> {
+        #[cfg(windows)]
+        if let Err(error) = self.socket.peek_from(buffer)
+            && matches!(error.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut)
+        {
+            return Err(error);
+        }
+        // Any other error of the peek (a payload larger than the buffer, a
+        // message from the network) stays queued until it is received.
+        self.socket.recv_from(buffer)
     }
 
     /// Whether broadcast sending is enabled on the socket. It never is:

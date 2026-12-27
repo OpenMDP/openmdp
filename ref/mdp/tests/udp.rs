@@ -374,6 +374,40 @@ fn check_03_no_fixed_port() {
     // the last one.
 }
 
+/// A payload that arrives as a wait ends is received by the next wait, not
+/// lost. On Windows a timed receive loses some of them, so the bearer waits
+/// another way there.
+#[test]
+fn a_payload_that_arrives_as_a_wait_ends_is_not_lost() {
+    const SENT: u32 = 4000;
+    let bearer = bearer();
+    let to = bearer.local().unwrap();
+    let sender = std::thread::spawn(move || {
+        let socket = UdpSocket::bind((LOOPBACK, 0)).unwrap();
+        for n in 0..SENT {
+            let mut packet = [0u8; 100];
+            packet[..4].copy_from_slice(&n.to_be_bytes());
+            socket.send_to(&packet, to).unwrap();
+            // Gaps of 0.6 to 2.2 ms, around the wait of 1 ms.
+            let next = Instant::now() + Duration::from_micros(600 + u64::from(n) * 37 % 1600);
+            while Instant::now() < next {
+                std::hint::spin_loop();
+            }
+        }
+    });
+    let mut arrived = std::collections::BTreeSet::new();
+    let mut last = Instant::now();
+    while arrived.len() < SENT as usize && last.elapsed() < Duration::from_secs(3) {
+        if let Received::Packet(packet, _) = bearer.receive().unwrap() {
+            arrived.insert(u32::from_be_bytes(packet[..4].try_into().unwrap()));
+            last = Instant::now();
+        }
+    }
+    sender.join().unwrap();
+    let lost: Vec<u32> = (0..SENT).filter(|n| !arrived.contains(n)).collect();
+    assert!(lost.is_empty(), "lost {} of {SENT}: {lost:?}", lost.len());
+}
+
 /// On a host with two local addresses of one family, with the peer's
 /// packets arriving at the one the system would not choose by default.
 /// Every address in 127.0.0.0/8 is local on Windows and Linux; toward
