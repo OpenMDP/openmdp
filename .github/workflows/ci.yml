@@ -58,19 +58,29 @@ jobs:
           echo "10.77.0.2 mdp-second" | sudo tee -a /etc/hosts
       - name: Second address (Windows)
         if: runner.os == 'Windows'
+        timeout-minutes: 5
         shell: pwsh
         run: |
-          # On the card of the first address: Windows sends nothing from an address of one interface to one of another.
-          # Active store only: it refuses to keep a fixed address on an interface with DHCP on.
-          $card = (Find-NetRoute -RemoteIPAddress 192.0.2.1 | Select-Object -First 1).InterfaceIndex
-          New-NetIPAddress -InterfaceIndex $card -IPAddress 10.77.0.2 -PrefixLength 32 -SkipAsSource $true -PolicyStore ActiveStore | Out-Null
+          function Test-Addresses { python .github/scripts/check_addresses.py 2>&1 | Out-Host; $LASTEXITCODE -eq 0 }
+          $loop = 'Loopback Pseudo-Interface 1'
+          # Active store only: Windows refuses to keep a fixed address on an interface with DHCP on.
+          New-NetIPAddress -InterfaceAlias $loop -IPAddress 10.77.0.2 -PrefixLength 32 -PolicyStore ActiveStore | Out-Null
           Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n10.77.0.2 mdp-second"
-          foreach ($i in 1..20) {
-            if ((Get-NetIPAddress -IPAddress 10.77.0.2 -PolicyStore ActiveStore).AddressState -eq 'Preferred') { break }
-            Start-Sleep -Seconds 1
-          }
-          Get-NetIPAddress -AddressFamily IPv4 -PolicyStore ActiveStore | Format-Table InterfaceIndex, IPAddress, AddressState
-          Get-NetFirewallProfile | Format-Table Name, Enabled
+          Start-Sleep -Seconds 4
+          Get-NetIPAddress -AddressFamily IPv4 -PolicyStore ActiveStore | Format-Table InterfaceIndex, InterfaceAlias, IPAddress, AddressState | Out-Host
+          Get-NetFirewallProfile | Format-Table Name, Enabled | Out-Host
+          # By default Windows sends nothing from an address of one interface to one of another.
+          $card = (Find-NetRoute -RemoteIPAddress 192.0.2.1 | Select-Object -First 1).InterfaceIndex
+          $other = (Get-NetIPInterface -InterfaceAlias $loop -AddressFamily IPv4).InterfaceIndex
+          foreach ($i in $card, $other) { Set-NetIPInterface -InterfaceIndex $i -AddressFamily IPv4 -WeakHostSend Enabled -WeakHostReceive Enabled }
+          if (Test-Addresses) { 'works: weak host'; exit 0 }
+          Set-NetFirewallProfile -All -Enabled False
+          if (Test-Addresses) { 'works: weak host, firewall off'; exit 0 }
+          New-NetIPAddress -InterfaceAlias $loop -IPAddress 10.77.0.1 -PrefixLength 32 -PolicyStore ActiveStore | Out-Null
+          New-NetRoute -InterfaceAlias $loop -DestinationPrefix 192.0.2.1/32 -NextHop 0.0.0.0 -PolicyStore ActiveStore | Out-Null
+          Start-Sleep -Seconds 4
+          if (Test-Addresses) { 'works: both on loopback'; exit 0 }
+          exit 1
       - run: python .github/scripts/check_addresses.py
       # macOS lets a program send to the local network only once a person has
       # allowed it, or as root. Nobody can here ("No route to host"), so
@@ -81,6 +91,7 @@ jobs:
           sudo python .github/scripts/check_multicast.py
           echo "CARGO_TARGET_AARCH64_APPLE_DARWIN_RUNNER=sh $GITHUB_WORKSPACE/.github/scripts/run_lan_as_root.sh" >> "$GITHUB_ENV"
       - run: python .github/scripts/run_tests.py ${{ matrix.group }}
+        if: ${{ !cancelled() }}
 
   lint:
     name: build and lint (${{ matrix.os }})
