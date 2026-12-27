@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # The version the code is tested with. A newer clippy may add warnings.
+  RUST: "1.96.0"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: test ${{ matrix.group }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        group: [units, protocol, network, demo]
+    env:
+      MDP_SECOND_NAME: mdp-second
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"
+      - run: command -v python || sudo ln -s "$(command -v python3)" /usr/local/bin/python
+      # Some tests need a second IPv4 address, and 127.0.0.2.
+      - name: Second address (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo ip addr add 10.77.0.2/32 dev lo
+          echo "10.77.0.2 mdp-second" | sudo tee -a /etc/hosts
+      - name: Second address (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          sudo ifconfig lo0 alias 127.0.0.2 netmask 255.255.255.255
+          sudo ifconfig lo0 alias 10.77.0.2 netmask 255.255.255.255
+          echo "10.77.0.2 mdp-second" | sudo tee -a /etc/hosts
+      - name: Second address (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress 10.77.0.2 -PrefixLength 32 | Out-Null
+          Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n10.77.0.2 mdp-second"
+          Start-Sleep -Seconds 3
+      - run: python .github/scripts/check_addresses.py
+      - run: python .github/scripts/run_tests.py ${{ matrix.group }}
+
+  lint:
+    name: build and lint (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST" --profile minimal --component clippy && rustup default "$RUST"
+      - run: cargo build --locked --release
+        working-directory: ref/mdp
+      - run: cargo run --locked --release --example two_endpoints
+        working-directory: ref/mdp
+      - run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: ref/mdp
+
+  vectors:
+    name: test vectors
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          for generator in tests/vectors/gen_*.py; do
+            python3 -B "$generator" --write > /dev/null
+          done
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+
+  package:
+    name: Rust package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"
+      - run: cargo package --list --locked | python3 ../../.github/scripts/check_package.py
+        working-directory: ref/mdp
+      # Uploads nothing.
+      - run: cargo publish --dry-run --locked
+        working-directory: ref/mdp

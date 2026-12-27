@@ -1,0 +1,56 @@
+[package]
+name = "openmdp"
+version = "0.1.0"
+edition = "2024"
+description = "MDP, the Mutual Datagram Protocol: sealed datagrams between two endpoints that share a secret, with no servers."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/OpenMDP/openmdp"
+readme = "../../README.md"
+categories = ["network-programming", "cryptography"]
+# The tests read ../../tests/vectors, which a package cannot hold.
+include = ["/src/**/*.rs", "/examples/*.rs", "/LICENSE-MIT", "/LICENSE-APACHE"]
+
+[lib]
+name = "mdp"
+
+[dependencies]
+blake2 = "0.10"
+chacha20 = { version = "0.9", default-features = false, features = ["zeroize"] }
+chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
+getrandom = "0.2"
+ml-kem = { version = "0.3.8", default-features = false, features = ["alloc", "zeroize"] }
+# Named only to turn on erasure of the Poly1305 state inside chacha20poly1305.
+poly1305 = { version = "0.8", features = ["zeroize"] }
+hmac = "0.12"
+subtle = "2"
+x25519-dalek = { version = "2", default-features = false, features = ["zeroize", "static_secrets"] }
+zeroize = "1"
+
+[target.'cfg(unix)'.dependencies]
+# Only `geteuid`, for the file store's check that the directory belongs to
+# the effective user, `flock`, for its lock where the standard library does
+# not take it (Android), and `clock_gettime`, for `clock` (Android and Linux).
+# Already in the dependency tree through getrandom.
+libc = "0.2"
+
+[features]
+default = ["udp"]
+# The UDP bearer (spec 06), the file store and the `mdp-demo` binary: the
+# parts that perform I/O. Standard library only.
+udp = []
+# Exposes constructors that take fixed keys, for reproducing test vectors,
+# and the allowances tests need, such as loopback hints.
+# Never enable in a deployed endpoint.
+test-vectors = []
+
+[[bin]]
+name = "mdp-demo"
+path = "src/bin/mdp-demo.rs"
+required-features = ["udp"]
+
+[dev-dependencies]
+hex = "0.4"
+openmdp = { path = ".", features = ["test-vectors"] }
+serde_json = "1"
+# Cross-check of the hand-written Noise handshake only. Never a dependency of the crate itself.
+snow = { version = "0.9", features = ["risky-raw-split"] }
