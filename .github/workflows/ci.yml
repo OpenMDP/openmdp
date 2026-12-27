@@ -45,6 +45,11 @@ jobs:
         run: |
           sudo ip addr add 10.77.0.2/32 dev lo
           echo "10.77.0.2 mdp-second" | sudo tee -a /etc/hosts
+      # The demo's tests make bind mounts in a user namespace of their own,
+      # which Ubuntu refuses to ordinary programs by default.
+      - name: Allow user namespaces (Linux)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Second address (macOS)
         if: runner.os == 'macOS'
         run: |
@@ -55,10 +60,16 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress 10.77.0.2 -PrefixLength 32 | Out-Null
+          # Active store only: Windows refuses to keep a fixed address on an interface with DHCP on.
+          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress 10.77.0.2 -PrefixLength 32 -PolicyStore ActiveStore | Out-Null
           Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n10.77.0.2 mdp-second"
           Start-Sleep -Seconds 3
       - run: python .github/scripts/check_addresses.py
+      - name: Multicast between two sockets (macOS)
+        if: runner.os == 'macOS' && matrix.group == 'network'
+        run: |
+          python .github/scripts/check_multicast.py || true
+          sudo python .github/scripts/check_multicast.py || true
       - run: python .github/scripts/run_tests.py ${{ matrix.group }}
 
   lint:

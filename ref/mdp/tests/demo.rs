@@ -3387,18 +3387,34 @@ fn the_demo_prints_no_line_break_the_operator_gave() {
 /// Unicode pair as any others do. An argument that must be text (the
 /// command, an option, an address, a number) and is not Unicode is refused
 /// with the usage and the ordinary error exit, not a panic, and nothing is
-/// bound (review C23).
+/// bound (review C23). Where the system refuses to make a file with such a
+/// name (macOS: "Illegal byte sequence"), no user has one: the pairing then
+/// runs with names that are Unicode but not ASCII, and says so.
 #[cfg(any(windows, unix))]
 #[test]
 fn the_demo_takes_paths_that_are_not_unicode() {
     use std::ffi::OsString;
     let files = directory("not-unicode-x");
     std::fs::create_dir_all(&files).unwrap();
+    let probe = files.join(not_unicode("probe-"));
+    let unicode_only = match std::fs::write(&probe, b"") {
+        Ok(()) => {
+            std::fs::remove_file(&probe).unwrap();
+            false
+        }
+        // 92 is macOS's EILSEQ. Any other error, or another system, fails.
+        Err(error) if cfg!(target_os = "macos") && error.raw_os_error() == Some(92) => {
+            eprintln!("not run: a file name must be Unicode here, so the paths of this pairing are");
+            true
+        }
+        Err(error) => panic!("{error}"),
+    };
+    let named = |prefix: &str| if unicode_only { OsString::from(format!("{prefix}\u{e9}")) } else { not_unicode(prefix) };
     let mut dir = directory("not-unicode").into_os_string();
     // Line breaks in the name too, and a second pairing's event after one
     // (review C26).
     dir.push(FORGED);
-    dir.push(not_unicode("-"));
+    dir.push(named("-"));
     let dir = PathBuf::from(dir);
     let _ = std::fs::remove_dir_all(&dir);
     // On Windows two names that differ only in the unpaired surrogate, so
@@ -3411,7 +3427,7 @@ fn the_demo_takes_paths_that_are_not_unicode() {
         (files.join(name(0xd800)), files.join(name(0xd801)))
     };
     #[cfg(not(windows))]
-    let (input, output) = (files.join(not_unicode("in-")), files.join(not_unicode("out-")));
+    let (input, output) = (files.join(named("in-")), files.join(named("out-")));
     let peer = longest_peer();
     write_whole(&input, peer.payload().unwrap());
     let arguments: Vec<OsString> = vec![

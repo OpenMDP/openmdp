@@ -2,8 +2,8 @@
 # A skip that is not listed here fails the run. Every skip is shown in the job summary.
 Linux   | MDP_TEST_BOOTTIME_OFFSET | needs a time namespace
 Linux   | MDP_TEST_NETWORK_DIR     | needs a network mount
-Linux   | not run: unshare         | needs the right to make a mount namespace
 macOS   | no network directory here | this check exists on Windows and Linux only
 macOS   | that cannot be shown local | this check exists on Windows and Linux only
+macOS   | a file name must be Unicode here | macOS makes no other file name, so the test pairs with Unicode ones
 macOS   | are not case-sensitive   | the default macOS file system ignores case
 Windows | are not case-sensitive   | the default Windows file system ignores case

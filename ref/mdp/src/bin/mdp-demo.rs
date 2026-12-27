@@ -994,6 +994,7 @@ fn on_a_network(path: &Path) -> io::Result<bool> {
 /// the nearest directory above it that is there, resolved (an empty path is
 /// the working directory). Any error but a name not being there is
 /// returned, as is a path no part of which is there.
+#[cfg(any(windows, target_os = "linux", target_os = "android"))]
 fn nearest_resolved(path: &Path) -> io::Result<PathBuf> {
     for part in path.ancestors() {
         match fs::canonicalize(if part.as_os_str().is_empty() { Path::new(".") } else { part }) {
