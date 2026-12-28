@@ -1,6 +1,6 @@
 # @openmdp/node
 
-An MDP endpoint for Node.js: sealed datagrams and whole messages between paired devices, with no servers. Node.js 22 or later on Windows x64, Linux x64 (glibc) and macOS (arm64 and x64), prebuilt; no Rust needed.
+An MDP endpoint for Node.js: sealed datagrams and whole messages between paired devices, with no servers. Node.js 22 or later on Windows x64, Linux x64 and arm64 (glibc 2.28 or later) and macOS (arm64 and x64), prebuilt; no Rust needed.
 
 Delivery of single datagrams is best effort, at most 1169 bytes each; [messages](#messages) are larger and confirmed. There has been no independent security audit.
 
@@ -104,4 +104,4 @@ npm test
 
 The tests that send over UDP need an address other than loopback. On Windows they are skipped unless `MDP_TEST_ADDRESS` names one.
 
-For a release, each system in `napi.targets` builds its `.node` file. `npm run create-npm-dirs` and `npm run artifacts` then put them into one npm package per system, and `napi prepublish -t npm` publishes those and lists them in `optionalDependencies`. The `.node` files are not in git.
+For a release, the workflow `node-release.yml` builds the `.node` file of each system in `napi.targets`, and `npm run release` makes one npm package per system and the main one from them, with the licenses of the Rust crates inside. All are tested as packed. Publishing is by hand, the main package last. The `.node` files are not in git.

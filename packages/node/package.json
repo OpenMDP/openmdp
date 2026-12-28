@@ -1,8 +1,7 @@
 {
   "name": "@openmdp/node",
-  "version": "0.1.0-rc.1",
+  "version": "0.1.0",
   "description": "MDP endpoint for Node.js: sealed datagrams and whole messages between paired devices, with no servers.",
-  "private": true,
   "license": "MIT OR Apache-2.0",
   "repository": {
     "type": "git",
@@ -37,14 +36,14 @@
     "targets": [
       "x86_64-pc-windows-msvc",
       "x86_64-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu",
       "aarch64-apple-darwin",
       "x86_64-apple-darwin"
     ]
   },
   "scripts": {
     "build": "napi build --platform --release",
-    "create-npm-dirs": "napi create-npm-dirs",
-    "artifacts": "napi artifacts",
+    "release": "node scripts/pack.mjs",
     "types": "tsc -p test/tsconfig.json",
     "test": "node --test --test-concurrency=2 test/*.test.mjs"
   },

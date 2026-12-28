@@ -2,3 +2,5 @@
 *.tgz
 npm/
 target/
+artifacts/
+dist/

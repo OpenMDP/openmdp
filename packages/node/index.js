@@ -102,8 +102,8 @@ function requireNative() {
         const binding = require('@openmdp/node-android-arm64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-android-arm64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -120,8 +120,8 @@ function requireNative() {
         const binding = require('@openmdp/node-android-arm-eabi')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-android-arm-eabi/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -143,8 +143,8 @@ function requireNative() {
           const binding = require('@openmdp/node-win32-x64-gnu')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-win32-x64-gnu/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -161,8 +161,8 @@ function requireNative() {
           const binding = require('@openmdp/node-win32-x64-msvc')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-win32-x64-msvc/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -180,8 +180,8 @@ function requireNative() {
         const binding = require('@openmdp/node-win32-ia32-msvc')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-win32-ia32-msvc/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -198,8 +198,8 @@ function requireNative() {
         const binding = require('@openmdp/node-win32-arm64-msvc')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-win32-arm64-msvc/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -219,8 +219,8 @@ function requireNative() {
       const binding = require('@openmdp/node-darwin-universal')
       if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
         const bindingPackageVersion = require('@openmdp/node-darwin-universal/package.json').version
-        if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-          throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+        if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+          throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
         }
       }
       return binding
@@ -237,8 +237,8 @@ function requireNative() {
         const binding = require('@openmdp/node-darwin-x64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-darwin-x64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -255,8 +255,8 @@ function requireNative() {
         const binding = require('@openmdp/node-darwin-arm64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-darwin-arm64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -277,8 +277,8 @@ function requireNative() {
         const binding = require('@openmdp/node-freebsd-x64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-freebsd-x64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -295,8 +295,8 @@ function requireNative() {
         const binding = require('@openmdp/node-freebsd-arm64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-freebsd-arm64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -313,8 +313,8 @@ function requireNative() {
         const binding = require('@openmdp/node-freebsd-ppc64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-freebsd-ppc64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -336,8 +336,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-x64-musl')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-x64-musl/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -354,8 +354,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-x64-gnu')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-x64-gnu/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -374,8 +374,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-arm64-musl')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-arm64-musl/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -392,8 +392,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-arm64-gnu')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-arm64-gnu/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -412,8 +412,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-arm-musleabihf')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-arm-musleabihf/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -430,8 +430,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-arm-gnueabihf')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-arm-gnueabihf/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -450,8 +450,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-loong64-musl')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-loong64-musl/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -468,8 +468,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-loong64-gnu')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-loong64-gnu/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -488,8 +488,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-riscv64-musl')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-riscv64-musl/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -506,8 +506,8 @@ function requireNative() {
           const binding = require('@openmdp/node-linux-riscv64-gnu')
           if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
             const bindingPackageVersion = require('@openmdp/node-linux-riscv64-gnu/package.json').version
-            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-              throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+            if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+              throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
             }
           }
           return binding
@@ -525,8 +525,8 @@ function requireNative() {
         const binding = require('@openmdp/node-linux-ppc64-gnu')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-linux-ppc64-gnu/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -543,8 +543,8 @@ function requireNative() {
         const binding = require('@openmdp/node-linux-s390x-gnu')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-linux-s390x-gnu/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -565,8 +565,8 @@ function requireNative() {
         const binding = require('@openmdp/node-openharmony-arm64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-openharmony-arm64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -583,8 +583,8 @@ function requireNative() {
         const binding = require('@openmdp/node-openharmony-x64')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-openharmony-x64/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -601,8 +601,8 @@ function requireNative() {
         const binding = require('@openmdp/node-openharmony-arm')
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-openharmony-arm/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`Native binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`Native binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         return binding
@@ -744,8 +744,8 @@ if (!nativeBinding || forceWasi) {
       if (!candidateFailed) {
         if (process.env.NAPI_RS_ENFORCE_VERSION_CHECK && process.env.NAPI_RS_ENFORCE_VERSION_CHECK !== '0') {
           const bindingPackageVersion = require('@openmdp/node-wasm32-wasi/package.json').version
-          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0-rc.1') {
-            throw new Error(`WASI binding package version mismatch, expected 0.1.0-rc.1 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
+          if (__napiStripBuildMetadata(bindingPackageVersion) !== '0.1.0') {
+            throw new Error(`WASI binding package version mismatch, expected 0.1.0 but got ${bindingPackageVersion}. You can reinstall dependencies to fix this issue.`)
           }
         }
         wasiBinding = require('@openmdp/node-wasm32-wasi')
