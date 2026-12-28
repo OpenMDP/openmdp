@@ -22,11 +22,11 @@ What works today:
 - Carrying a datagram as a file, with no network.
 - Asking a home router for an open port (PCP, NAT-PMP, UPnP), and IPv6.
 - Whole messages on top of the datagrams: split, confirmed, sent again when something is lost, and kept through a restart.
-- A package for React Native apps on Android, and one for Node.js. Neither is on npm yet.
+- A package for Node.js, [on npm](https://www.npmjs.com/package/@openmdp/node), and one for React Native apps on Android, not on npm yet.
 - A demo app for Android.
 
 How it was tested: automated tests, simulated networks with several kinds of NAT, and the real internet with a public mutual peer. In the internet test the two other endpoints were behind the same home router, so a direct path between two separate home networks has not been tested.
-The demo app was tested on an Android emulator only, and its iOS side is not finished. The React Native package passed its self-test on an emulator and on one real phone. Messages between two real phones have not been tested. The Node.js package was tested on Linux, where a Node.js program and a Rust program exchanged messages. Sending over a network with it has not been tested on Windows, and it has not been tried on macOS.
+The demo app was tested on an Android emulator only, and its iOS side is not finished. The React Native package passed its self-test on an emulator and on one real phone. Messages between two real phones have not been tested. The Node.js package was tested with Node.js 22 on Windows x64, Linux x64 and arm64, and macOS arm64 and x64. On each, a Node.js program and a Rust program on the same machine exchanged messages.
 
 ## What MDP does not cover
 
@@ -119,7 +119,7 @@ To send over a network, give the endpoint a UDP socket (`mdp::udp`) and run its 
 
 ## Other packages
 
-None of these is published yet, so `npm install` and `cargo add` do not find them. For now they are built from this repository; each README says how to use its package.
+`@openmdp/node` is on npm: `npm install @openmdp/node`. The other two are not published yet and are built from this repository; each README says how to use its package.
 
 | Package | What it is for |
 | --- | --- |
@@ -142,7 +142,7 @@ None of these is published yet, so `npm install` and `cargo add` do not find the
 
 ## Planned
 
-First the Rust package on crates.io, then the packages above on npm and crates.io. After that a local background program for other languages, then Python, Kotlin and Swift. There are no dates.
+First `openmdp-messages` on crates.io and `@openmdp/react-native` on npm. After that a local background program for other languages, then Python, Kotlin and Swift. There are no dates.
 
 ## Security problems
 
