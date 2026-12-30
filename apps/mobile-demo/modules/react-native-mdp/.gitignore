@@ -2,3 +2,7 @@
 android/src/main/jniLibs/
 ios/*.xcframework/
 node_modules/
+# Made by `npm run release`.
+dist/
+THIRD-PARTY-NOTICES.txt
+RUST-STANDARD-LIBRARY.html

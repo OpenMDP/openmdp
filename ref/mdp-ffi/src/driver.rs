@@ -459,6 +459,13 @@ impl Link for Driver {
             self.call(|e| e.want_session(peer, now));
         }
     }
+
+    fn expects_answer(&mut self, peer: PeerId, since: Duration, _: Duration) {
+        let now = self.observe_time();
+        if !self.failed {
+            self.call(|e| e.expects_answer(peer, since, now));
+        }
+    }
 }
 
 impl Driver {

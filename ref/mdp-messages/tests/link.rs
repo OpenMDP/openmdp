@@ -554,6 +554,9 @@ fn a_stopped_pair_leaves_its_messages_waiting() {
         fn want_session(&mut self, _: mdp_messages::PeerId, _: Duration) {
             panic!("no handshake")
         }
+        fn expects_answer(&mut self, _: mdp_messages::PeerId, _: Duration, _: Duration) {
+            panic!("nothing was sent")
+        }
     }
     let mut layer = mdp_messages::Messages::start(Mem::default(), Options::new(APP), secs(1)).unwrap();
     let id = layer.send(PEER, APP, b"x").unwrap();

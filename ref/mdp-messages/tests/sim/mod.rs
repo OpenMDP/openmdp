@@ -326,6 +326,8 @@ impl Link for Fake {
     fn want_session(&mut self, _: PeerId, _: Duration) {
         self.wants = true;
     }
+
+    fn expects_answer(&mut self, _: PeerId, _: Duration, _: Duration) {}
 }
 
 // ----- two ends

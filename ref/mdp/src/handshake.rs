@@ -663,6 +663,10 @@ struct Session {
     born: Duration,
     /// Datagrams sent in a row with none opened in this session.
     run: u64,
+    /// When the first datagram of the run was sent.
+    run_began: Duration,
+    /// An answer the application waits for stayed away in this run.
+    unanswered: bool,
     /// The session debt of spec 03.
     debt: u64,
     /// Set at initiator completion: a session datagram must be sent at once.
@@ -1957,6 +1961,8 @@ impl Pair {
             recv: SessionRecv::new_v(version, recv),
             born: self.clock,
             run: 0,
+            run_began: self.clock,
+            unanswered: false,
             debt: 0,
             owes_first: false,
         }
@@ -2259,6 +2265,9 @@ impl Pair {
         let Some(current) = &mut self.current else { return };
         current.debt = 0;
         current.owes_first = false;
+        if current.run == 0 {
+            current.run_began = self.clock;
+        }
         current.run += 1;
         if current.run >= W {
             self.run_discarded = true;
@@ -2508,6 +2517,24 @@ impl Pair {
         self.current.as_ref().map(|c| c.run)
     }
 
+    /// The application waits at `now` for an answer to what it sent in the
+    /// current session at `since`. Returns whether it counts as gone
+    /// unanswered: both `since` and the start of the run are
+    /// [`UNANSWERED`](crate::rendezvous::UNANSWERED) ago or earlier.
+    pub(crate) fn expects_answer(&mut self, since: Duration, now: Duration) -> bool {
+        self.tick(now);
+        let now = self.clock;
+        let Some(current) = &mut self.current else { return false };
+        current.unanswered |= current.run > 0 && now.saturating_sub(since.max(current.run_began)) >= crate::rendezvous::UNANSWERED;
+        current.unanswered
+    }
+
+    /// Whether [`Self::expects_answer`] returned true in the current session
+    /// and no datagram of it has opened since.
+    pub(crate) fn is_unanswered(&self) -> bool {
+        self.current.as_ref().is_some_and(|c| c.unanswered)
+    }
+
     // ----- receiving
 
     /// Where [`Self::receive`] at `now` would open `packet`, and its
@@ -2668,6 +2695,7 @@ impl Pair {
             // The run restarts, and the first datagram opened in the
             // current session erases the previous one.
             current.run = 0;
+            current.unanswered = false;
             self.previous = None;
             // Steps 4 and 5: the session debt, for the current session only.
             if adds_debt {

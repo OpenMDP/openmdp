@@ -1,0 +1,67 @@
+# Builds and packs the npm package @openmdp/react-native. Publishes nothing:
+# the package is in the artifact `npm-package`, and a person publishes it.
+name: React Native release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile-demo/modules/react-native-mdp/**"
+      - "packages/node/scripts/notices.mjs"
+      - "ref/*/src/**"
+      - "ref/*/Cargo.*"
+      - ".github/workflows/react-native-release.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: react-native-release-${{ github.ref }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST: "1.96.0"
+  NDK: "27.1.12297006"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  pack:
+    name: build and pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install "$RUST" --profile minimal && rustup default "$RUST"
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --version "$CARGO_NDK" --locked
+        env:
+          CARGO_NDK: "4.1.2"
+      - name: Android NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK" > /dev/null || true
+          test -d "$ANDROID_HOME/ndk/$NDK"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci
+        working-directory: apps/mobile-demo
+      - run: npm run ubrn:android
+        working-directory: apps/mobile-demo/modules/react-native-mdp
+      # The bindings are generated, and must be the ones in git.
+      - run: git diff --exit-code
+      - run: npm run release
+        working-directory: apps/mobile-demo/modules/react-native-mdp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: apps/mobile-demo/modules/react-native-mdp/dist/
+          if-no-files-found: error

@@ -39,6 +39,11 @@ pub trait Link {
     /// handshake, and seek the peer, if the specs allow it now. Seals no
     /// application data.
     fn want_session(&mut self, peer: PeerId, now: Duration);
+
+    /// No receipt has come for what was sent in the current session at
+    /// `since`. If the peer is silent, seek it (spec 05). Sends no
+    /// application data.
+    fn expects_answer(&mut self, peer: PeerId, since: Duration, now: Duration);
 }
 
 impl<S: Storage> Link for Endpoint<S> {
@@ -65,5 +70,9 @@ impl<S: Storage> Link for Endpoint<S> {
 
     fn want_session(&mut self, peer: PeerId, now: Duration) {
         Endpoint::want_session(self, peer, now);
+    }
+
+    fn expects_answer(&mut self, peer: PeerId, since: Duration, now: Duration) {
+        Endpoint::expects_answer(self, peer, since, now);
     }
 }

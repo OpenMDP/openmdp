@@ -63,6 +63,8 @@ impl Link for Tap {
     fn want_session(&mut self, _: PeerId, _: Duration) {
         self.wanted += 1;
     }
+
+    fn expects_answer(&mut self, _: PeerId, _: Duration, _: Duration) {}
 }
 
 fn layer(options: Options) -> (Messages<Mem>, Mem) {

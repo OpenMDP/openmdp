@@ -1186,6 +1186,27 @@ impl<S: Storage> Endpoint<S> {
         started
     }
 
+    /// Says that the application waits for an answer to data it sent to
+    /// `peer` in the current session at `since`. If that was
+    /// [`UNANSWERED`](crate::rendezvous::UNANSWERED) ago or earlier, and so
+    /// was the first datagram sent after the last that opened, what goes to
+    /// the current address is going unanswered, and the endpoint seeks the
+    /// peer (spec 05, "Seek"), until a datagram of the session opens.
+    /// Otherwise nothing happens. The endpoint cannot tell this by itself: a
+    /// peer that has nothing to say acknowledges only every eighth datagram.
+    /// Call it again while the answer stays away. Sends no application data.
+    pub fn expects_answer(&mut self, peer: PeerId, since: Duration, now: Duration) {
+        if self.pairs.get(&peer).is_none_or(|e| e.stopped) {
+            return;
+        }
+        self.at(now);
+        self.timers(peer, now);
+        if self.pairs.get_mut(&peer).is_some_and(|e| e.pair.expects_answer(since, now)) {
+            self.want(peer, now);
+        }
+        self.after(peer, now);
+    }
+
     fn offer(&mut self, peer: PeerId, data: &[u8], now: Duration, up: Bearers) -> Offer {
         let Some(entry) = self.pairs.get_mut(&peer) else { return Offer::NotSent(NotSent::UnknownPeer) };
         if entry.stopped {

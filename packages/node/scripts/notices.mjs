@@ -1,12 +1,13 @@
 // The licenses of the Rust crates that are compiled into the library for one
-// target, as text. Fails if a crate has no license text.
+// target, as text. Fails if a crate has no license text. `crate` is the folder
+// of the library's crate; the React Native package gives its own.
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const cargo = (...args) => execFileSync('cargo', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 })
+const cargo = (cwd, ...args) => execFileSync('cargo', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28 })
 
 // These crates carry no license file; the text is from their repository, at the tag of the version in Cargo.lock.
 const ELSEWHERE = [
@@ -14,14 +15,13 @@ const ELSEWHERE = [
   [/^uniffi(_|$)/, 'uniffi.txt'],
 ]
 
-let packages
-export function notices(target) {
-  packages ??= new Map(
-    JSON.parse(cargo('metadata', '--locked', '--format-version', '1')).packages
+export function notices(target, crate = root) {
+  const packages = new Map(
+    JSON.parse(cargo(crate, 'metadata', '--locked', '--format-version', '1')).packages
       .filter((p) => p.source) // not the crates of this repository
       .map((p) => [`${p.name} v${p.version}`, p]),
   )
-  const tree = cargo('tree', '--locked', '-e', 'normal', '--target', target, '--prefix', 'none', '--format', '{p}')
+  const tree = cargo(crate, 'tree', '--locked', '-e', 'normal', '--target', target, '--prefix', 'none', '--format', '{p}')
   const used = [...new Set(tree.split('\n').map((line) => line.split(' ').slice(0, 2).join(' ')))].sort()
 
   const texts = new Map() // text -> the crates it is for

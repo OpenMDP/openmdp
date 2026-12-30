@@ -45,6 +45,9 @@ pub(crate) struct Outgoing {
     /// in the current session.
     wait: Duration,
     waiting_since: Option<Duration>,
+    /// When the first part went in the current session that no receipt for
+    /// the message has followed.
+    unanswered_since: Option<Duration>,
     /// Not before this: a datagram was not made.
     retry: Option<Duration>,
     /// It has sealed parts, and no receipt has come in this session: only
@@ -56,7 +59,7 @@ impl Outgoing {
     fn new(stored: StoredOutgoing) -> Self {
         let parts = vec![Part::default(); wire::parts_of(stored.body.len())];
         let StoredOutgoing { id, order, body } = stored;
-        Self { id, order, body, parts, wait: FIRST_WAIT, waiting_since: None, retry: None, gated: false }
+        Self { id, order, body, parts, wait: FIRST_WAIT, waiting_since: None, unanswered_since: None, retry: None, gated: false }
     }
 
     /// The part rule 3 sends: the lowest the latest receipt does not show,
@@ -171,6 +174,7 @@ impl Sender {
             }
         }
         m.gated = false;
+        m.unanswered_since = None;
         if m.waiting_since.is_some() {
             m.waiting_since = Some(now);
         }
@@ -190,6 +194,7 @@ impl Sender {
                     m.gated = m.parts.iter().any(|p| p.sealed.is_some());
                     m.wait = FIRST_WAIT;
                     m.waiting_since = None;
+                    m.unanswered_since = None;
                     m.retry = None;
                 }
             }
@@ -264,6 +269,12 @@ impl Sender {
         Some(Pick { message, part, rule: Rule::Offline })
     }
 
+    /// For a pick made because no receipt came within the wait: since when
+    /// the message has gone unanswered in the current session.
+    pub(crate) fn overdue(&self, pick: Pick) -> Option<Duration> {
+        self.unfinished.get(pick.message).filter(|_| pick.rule == Rule::Wait)?.unanswered_since
+    }
+
     /// The datagram of a pick.
     pub(crate) fn datagram(&self, pick: Pick) -> Option<Vec<u8>> {
         let m = self.unfinished.get(pick.message)?;
@@ -290,6 +301,7 @@ impl Sender {
             return;
         }
         let again = part.sent.replace(now).is_some();
+        m.unanswered_since.get_or_insert(now);
         part.outstanding = true;
         if pick.rule == Rule::Wait {
             m.wait = m.wait.saturating_mul(2).min(LONGEST_WAIT);

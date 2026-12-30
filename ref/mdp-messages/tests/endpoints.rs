@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use common::{Net, options, sec};
 use mdp::endpoint::Event as Below;
-use mdp::pairing::{CAP_WILL_HOLD, Ceremony};
+use mdp::pairing::{CAP_WILL_HOLD, CAP_WILL_RELAY, Ceremony};
 use mdp::rendezvous::Services;
 use mdp_messages::{Ending, Event, FileStorage, Message, Messages, Options, Outcome, PeerId, State};
 use sim::{APP, Rng};
@@ -23,6 +23,11 @@ struct World {
     layers: Vec<Option<Messages<FileStorage>>>,
     taken: Vec<Vec<Message>>,
     away: Vec<bool>,
+    /// Two nodes no packet passes between.
+    apart: Option<(usize, usize)>,
+    /// A node behind a router that lets in only packets from an address the
+    /// node has sent to, and those addresses.
+    router: Option<(usize, std::collections::HashSet<mdp::address::Address>)>,
     rng: Rng,
     loss: u64,
     now: Duration,
@@ -46,6 +51,8 @@ impl World {
             dirs,
             taken: vec![Vec::new(); n],
             away: vec![false; n],
+            apart: None,
+            router: None,
             rng: Rng::new(5),
             loss: 0,
             now,
@@ -102,7 +109,14 @@ impl World {
                 for packet in self.net.nodes[from].out() {
                     self.packets += 1;
                     let to = self.net.nodes.iter().position(|x| x.at == packet.to);
-                    if let Some(to) = to.filter(|to| !self.away[*to] && !self.away[from])
+                    if let Some((node, sent_to)) = &mut self.router
+                        && *node == from
+                    {
+                        sent_to.insert(packet.to);
+                    }
+                    let shut = |to: usize| self.router.as_ref().is_some_and(|(node, sent_to)| *node == to && !sent_to.contains(&source));
+                    let apart = |to: usize| self.apart.is_some_and(|(a, b)| (from, to) == (a, b) || (from, to) == (b, a));
+                    if let Some(to) = to.filter(|to| !self.away[*to] && !self.away[from] && !apart(*to) && !shut(*to))
                         && !self.rng.percent(self.loss)
                     {
                         moving.push((to, source, packet.packet));
@@ -236,4 +250,116 @@ fn through_a_real_holder() {
     assert_eq!(world.taken[2].len(), 1);
     assert!(world.taken[2][0].data == text);
     assert!(world.accepted(1, PeerId(2), &id));
+}
+
+/// Pairs `lo` and `hi` in version 2 with no hints, `lo` on the lo side.
+fn pair_v2(net: &mut Net, lo: usize, hi: usize) {
+    loop {
+        let mut offer = Ceremony::start(0, b"").unwrap();
+        let (rb, answer) = Ceremony::respond(offer.payload().unwrap(), 0, b"").unwrap();
+        let ra = offer.complete(answer.payload()).unwrap();
+        if ra.side() == mdp::pairing::Side::Lo {
+            net.nodes[lo].ep.add_pair(PeerId(hi as u64), ra, common::t(0)).unwrap();
+            net.nodes[hi].ep.add_pair(PeerId(lo as u64), rb, common::t(0)).unwrap();
+            return;
+        }
+    }
+}
+
+/// 1 and 2 with a session on a direct path, 1 behind a router, and 0, which
+/// relays and holds for them. Then 2 moves, and 0 learns its new address.
+/// The router lets nothing in from there until 1 has sent to it.
+fn moved(name: &str, lo: usize) -> World {
+    let mut net = Net::with_options(3, options());
+    net.nodes[0].ep.set_services(Services::all()).unwrap();
+    for i in [1, 2] {
+        net.pair_with_caps(0, i, false, true, CAP_WILL_HOLD | CAP_WILL_RELAY, 0);
+    }
+    pair_v2(&mut net, lo, 3 - lo);
+    let mut world = World::new(name, net);
+    world.router = Some((1, Default::default()));
+    for (end, other) in [(1, PeerId(2)), (2, PeerId(1))] {
+        world.layer(end).send(PeerId(0), APP, b"hello, holder").unwrap();
+        world.run(Duration::from_secs(5));
+        assert!(world.net.nodes[end].ep.set_holders(other, &[PeerId(0)]));
+    }
+    world.run(Duration::from_secs(60));
+    let id = world.layer(2).send(PeerId(1), APP, b"at home").unwrap();
+    world.run(Duration::from_secs(60));
+    assert!(world.accepted(2, PeerId(1), &id));
+    assert_eq!(world.net.nodes[1].current(PeerId(2)), Some(world.net.nodes[2].at), "a direct path");
+    world.taken.iter_mut().for_each(Vec::clear);
+    let (now, old, new) = (world.now, world.net.nodes[2].at, common::elsewhere(77));
+    for peer in [PeerId(0), PeerId(1)] {
+        world.net.nodes[2].report(peer, old, now);
+    }
+    world.net.nodes[2].at = new;
+    for peer in [PeerId(0), PeerId(1)] {
+        world.net.nodes[2].report(peer, new, now);
+    }
+    world
+}
+
+/// How long one message from `from` takes to arrive and to be confirmed.
+fn one_message(world: &mut World, from: usize) -> [Option<u64>; 2] {
+    let (to, peer) = (3 - from, PeerId(3 - from as u64));
+    world.taken[to].clear();
+    let id = world.layer(from).send(peer, APP, b"can you read this?").unwrap();
+    let start = world.now;
+    let mut times = [None; 2];
+    while times[1].is_none() && world.now - start < Duration::from_secs(4000) {
+        world.run(Duration::from_secs(1));
+        let at = (world.now - start).as_secs();
+        if !world.taken[to].is_empty() {
+            times[0].get_or_insert(at);
+        }
+        if world.accepted(from, peer, &id) {
+            times[1] = Some(at);
+        }
+    }
+    times
+}
+
+/// One short message, from either end, after a move that left both with a
+/// session: it waits neither for the end of that session nor for a run of 16.
+/// The Seek goes at the resend after 14 seconds; the next resend arrives.
+#[test]
+fn a_short_message_after_a_move() {
+    for lo in [1, 2] {
+        for from in [1, 2] {
+            let mut world = moved(&format!("moved-{lo}-{from}"), lo);
+            let times = one_message(&mut world, from);
+            println!("lo {lo}, from {from}: arrived and confirmed after {times:?} s");
+            assert!(times.iter().all(|t| t.is_some_and(|t| t <= 35)), "lo {lo}, from {from}: {times:?}");
+            assert_eq!(world.net.nodes[1].current(PeerId(2)), Some(world.net.nodes[2].at), "direct again");
+            assert!(one_message(&mut world, 3 - from)[1].is_some_and(|t| t <= 1));
+        }
+    }
+}
+
+/// The same when only the holder reaches 2 from 1: both keep the dead
+/// address while they have the session (spec 05, "Giving up the direct
+/// path"), until one end starts its endpoint again. Then the holder relays:
+/// at once if no Seek came before, and otherwise when it may send its next
+/// Meets and the start gate allows.
+#[test]
+fn a_short_message_after_a_move_out_of_reach() {
+    for (after, at_most) in [(10, 20), (50, 90)] {
+        for (lo, from) in [(1, 1), (1, 2), (2, 1), (2, 2)] {
+            let mut world = moved(&format!("away-{after}-{lo}-{from}"), lo);
+            world.apart = Some((1, 2));
+            let other = PeerId(3 - from as u64);
+            let id = world.layer(from).send(other, APP, b"first").unwrap();
+            world.run(Duration::from_secs(after));
+            assert!(!world.accepted(from, other, &id));
+            world.restart(from);
+            assert!(world.net.nodes[from].ep.set_holders(other, &[PeerId(0)]));
+            let start = world.now;
+            while !world.accepted(from, other, &id) {
+                world.run(Duration::from_secs(1));
+                assert!(world.now - start <= Duration::from_secs(at_most), "lo {lo}, from {from}, after {after}");
+            }
+            println!("lo {lo}, from {from}, after {after}: confirmed {} s after the start", (world.now - start).as_secs());
+        }
+    }
 }

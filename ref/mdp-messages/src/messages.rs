@@ -384,7 +384,12 @@ impl<S: Storage> Messages<S> {
                     Next::Final(_) => p.receiver.retry = Some(now.saturating_add(FIRST_WAIT)),
                     Next::Incomplete(id) if made => p.receiver.showed(&id, now),
                     Next::Incomplete(_) => {}
-                    Next::Part(pick) => p.sender.offered(pick, made, state, now),
+                    Next::Part(pick) => {
+                        p.sender.offered(pick, made, state, now);
+                        if let Some(since) = p.sender.overdue(pick) {
+                            link.expects_answer(*peer, since, now);
+                        }
+                    }
                 }
             }
         }

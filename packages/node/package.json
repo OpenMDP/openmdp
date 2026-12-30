@@ -1,6 +1,6 @@
 {
   "name": "@openmdp/node",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MDP endpoint for Node.js: sealed datagrams and whole messages between paired devices, with no servers.",
   "license": "MIT OR Apache-2.0",
   "repository": {

@@ -65,8 +65,10 @@
 //!    direct exchange" is no current address, no session, or a run toward
 //!    the pair of 16 or more (`W / 4`: a live peer acknowledges every 8th
 //!    datagram, so at 16 one acknowledgement has gone unanswered; a run of
-//!    8 is reached on every live one-way stream). The three Seeks of a
-//!    wait go at 0, 1 and 3 s.
+//!    8 is reached on every live one-way stream), or an answer the
+//!    application waits for that a silent peer has not given for 10 seconds
+//!    (`Endpoint::expects_answer`). The three Seeks of a wait go at 0, 1
+//!    and 3 s.
 //! 3. A Register is refreshed every 30 seconds, and is due at once when the
 //!    holder's session or current address changes, the set changes, or the
 //!    endpoint's local address changes.
@@ -2925,6 +2927,41 @@ fn qa0506_check_05_16_a_seek_when_16_go_unanswered() {
     }
     assert!(world.net.nodes[A].ep.run(PB).is_some_and(|run| run >= 16));
     assert!(kinds.contains(&TYPE_SEEK), "{kinds:?}");
+}
+
+/// Check 16 with fewer than 16: one datagram to a peer that has gone, whose
+/// answer the application waits for, draws a Seek once the peer has been
+/// silent for `UNANSWERED`. Not before, and not when a datagram opened
+/// meanwhile, nor because the pair was idle before.
+#[test]
+fn check_05_16_a_seek_when_an_answer_stays_away() {
+    let mut world = qa_direct_world();
+    let sent = world.now;
+    assert_eq!(world.node(A).offer(PB, b"one", sent), Offer::Sent);
+    world.flush();
+    // B is there: it says something, and nothing is unanswered.
+    world.run_until(sec(50));
+    let now = world.now;
+    assert_eq!(world.node(B).offer(PA, b"two", now), Offer::Sent);
+    world.flush();
+    world.run_until(sec(60));
+    let since = world.now;
+    let ask = |world: &mut World, since: Duration| {
+        let now = world.now;
+        world.node(A).ep.expects_answer(PB, since, now);
+        world.node(A).collect();
+        qa_kinds_to_c(world)
+    };
+    assert!(!ask(&mut world, sent).contains(&TYPE_SEEK), "nothing sent since B's datagram opened");
+    world.offline[B] = true;
+    assert_eq!(world.node(A).offer(PB, b"three", since), Offer::Sent);
+    world.run_until(since + rendezvous::UNANSWERED - Duration::from_millis(1));
+    assert!(!ask(&mut world, since).contains(&TYPE_SEEK), "not yet");
+    world.run_until(since + rendezvous::UNANSWERED);
+    let recent = world.now;
+    assert!(!ask(&mut world, recent).contains(&TYPE_SEEK), "asked only now");
+    assert!(ask(&mut world, since).contains(&TYPE_SEEK));
+    assert!(world.net.nodes[A].ep.run(PB).is_some_and(|run| run < 16));
 }
 
 /// Mutant S42 (a Seek with a working direct exchange) survives. With

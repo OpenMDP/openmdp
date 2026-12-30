@@ -23,6 +23,10 @@
 //!   one acknowledgement go unanswered, the margin spec 05 gives a usable
 //!   holder; a run of 8 is reached on every live one-way stream, while the
 //!   pair's datagrams are opening from its current address).
+//!   Fewer datagrams are enough when the application says that it waits for
+//!   an answer to them and none of the session has opened for
+//!   [`UNANSWERED`] = 10 seconds: a few short messages to a peer that moved
+//!   never make a run of 16.
 //!   The three Seeks of one wait go at 0, 1 and 3 seconds.
 //! - **Refresh.** A Register is sent every [`REFRESH`] (30 seconds) while
 //!   the set is not empty. The refresh is a timer of
@@ -84,6 +88,12 @@ pub const MEET_FIRST: Duration = Duration::from_secs(15);
 pub const RELAY_RUN_LIMIT: u64 = W / 2;
 /// A holder is usable only while the run toward it is below this: `W / 4`.
 pub const USABLE_RUN_LIMIT: u64 = W / 4;
+/// How long the peer has been silent in the session, while datagrams went to
+/// it, before an answer the application waits for counts as gone unanswered
+/// ([`crate::endpoint::Endpoint::expects_answer`]). Not shorter: a Seek costs
+/// the holder's one Meet of the next [`MEET_WAIT`], and an application that
+/// starts its endpoint again after 10 seconds of silence needs that one.
+pub const UNANSWERED: Duration = Duration::from_secs(10);
 /// The largest inner packet: `1169 - 16`.
 pub const INNER_MAX: usize = MAX_CONTENT - TAG_LEN;
 /// Content and padding of a datagram that is to travel through a holder.

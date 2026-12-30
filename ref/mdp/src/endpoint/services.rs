@@ -724,10 +724,12 @@ impl<S: Storage> Endpoint<S> {
     /// Whether the pair has no working direct exchange: no current
     /// address, no current session, or a run of `W / 4` or more toward it
     /// (a live peer acknowledges every `W / 8`: at `W / 4` one
-    /// acknowledgement has gone unanswered).
+    /// acknowledgement has gone unanswered), or an answer the application
+    /// waits for that has not come ([`Endpoint::expects_answer`]).
     fn no_direct_exchange(&self, peer: PeerId) -> bool {
         let Some(entry) = self.pairs.get(&peer) else { return false };
         entry.addresses.current().is_none() || !entry.pair.has_session() || entry.pair.run().is_some_and(|run| run >= W / 4)
+            || entry.pair.is_unanswered()
     }
 
     /// Sends the Seeks due for the pair with `peer`.

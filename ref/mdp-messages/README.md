@@ -7,6 +7,12 @@ Whole messages over [MDP](../mdp), the Mutual Datagram Protocol: text and long r
 - The sender learns that the receiving application took it or refused it. Until then the state is `Waiting`. The layer never gives up by itself.
 - With no session, messages of up to 32 parts (35 kB) go as sealed datagrams, also through a mutual peer that holds them. Longer ones wait for a session.
 
+```toml
+[dependencies]
+openmdp = "0.1.1"
+openmdp-messages = "0.1"
+```
+
 Like the core, the library performs no I/O, has no threads and reads no clock, except for the file storage you may choose to use.
 
 ```rust

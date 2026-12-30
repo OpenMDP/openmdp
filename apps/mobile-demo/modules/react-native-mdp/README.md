@@ -86,4 +86,4 @@ node.offeredMessages().forEach(take);
 npm run ubrn:android
 ```
 
-The `.so` files are not in git, but must be in the npm package: check `npm pack --dry-run` before publishing.
+The `.so` files are not in git. `npm run release` then makes the npm package in `dist/`, with the license texts, and fails if a library is missing. The published packages are made by `.github/workflows/react-native-release.yml`.

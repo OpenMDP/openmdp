@@ -187,3 +187,6 @@ jobs:
       # Uploads nothing.
       - run: cargo publish --dry-run --locked
         working-directory: ref/mdp
+      # Only the list: a dry run needs the matching `openmdp` on crates.io.
+      - run: cargo package --list --locked | python3 ../../.github/scripts/check_package.py
+        working-directory: ref/mdp-messages
