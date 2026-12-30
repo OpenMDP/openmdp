@@ -121,8 +121,8 @@ pub fn on_a_network(path: &Path) -> std::io::Result<bool> {
     }
     #[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
     {
-        let _ = path;
-        Ok(false)
+        // Nothing here tells a network mount; a path that cannot be resolved is still an error.
+        nearest_resolved(path).map(|_| false)
     }
 }
 
